@@ -10,6 +10,8 @@ if(OSC_FETCH_SDL3)
   set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
   set(SDL_TESTS OFF CACHE BOOL "" FORCE)
   set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+  # SDL 3.2.0 does not compile against newer PipeWire headers; ALSA/Pulse remain.
+  set(SDL_PIPEWIRE OFF CACHE BOOL "" FORCE)
   FetchContent_Declare(
     SDL3
     GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
