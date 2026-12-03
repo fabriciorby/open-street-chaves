@@ -41,3 +41,4 @@ CMakeFiles/
 .idea/
 *.swp
 __pycache__/
+game-data/
