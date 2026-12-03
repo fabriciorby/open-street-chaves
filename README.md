@@ -49,6 +49,21 @@ endings), stage animations, exact per-move projectile offsets, the
 per-character AI special choices (approximated), text rendering with the
 original font, joystick input, and the web build's data loading.
 
+### Quick start (one command)
+
+```
+tools/build.sh
+```
+
+This clones the original freeware game data from
+[open-street-chaves-data](https://github.com/fabriciorby/open-street-chaves-data)
+into `game-data/` (gitignored), builds with CMake and runs the game. Options:
+`--data /path/to/StreetChaves` uses your own copy instead of cloning,
+`--no-run` only builds, and extra arguments go to the game
+(`tools/build.sh --fight --p1 3 --p2 5`). The environment variables
+`DATA_REPO` (another repository or URL), `DATA_DIR`, `BUILD_DIR` and
+`BUILD_TYPE` override the defaults. On Windows run it from Git Bash.
+
 ### Building
 
 Requirements: CMake ≥ 3.24, a C17 compiler, Git (SDL3 is fetched and built
@@ -173,6 +188,21 @@ lista de golpes na pausa (`G`), CPU com a tabela
 de decisões por personagem do original, relógio do round e fluxo de KO e
 tempo esgotado, animações dos cenários, sons e música. Todos os dados
 numéricos são gerados de `docs/spec` por `tools/gen_tables.py`.
+
+### Início rápido (um comando)
+
+```
+tools/build.sh
+```
+
+Clona os dados do jogo original (freeware) de
+[open-street-chaves-data](https://github.com/fabriciorby/open-street-chaves-data)
+para `game-data/` (ignorado pelo git), compila com CMake e roda o jogo. Opções:
+`--data /caminho/para/StreetChaves` usa a sua própria cópia em vez de clonar,
+`--no-run` só compila, e argumentos extras vão para o jogo
+(`tools/build.sh --fight --p1 3 --p2 5`). As variáveis de ambiente `DATA_REPO`
+(outro repositório ou URL), `DATA_DIR`, `BUILD_DIR` e `BUILD_TYPE` trocam os
+padrões. No Windows rode pelo Git Bash.
 
 ### Como compilar
 
