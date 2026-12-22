@@ -13,6 +13,9 @@ var demo := false
 var shot_path := ""
 var shot_frames := 0
 var bodies: Array[Node3D] = []
+var models: Array[Node3D] = []
+var players: Array[AnimationPlayer] = []
+var clip_of: Array[String] = ["", ""]
 var boxes: Array[MeshInstance3D] = []
 var cam: Camera3D
 var hud: Label
@@ -46,16 +49,16 @@ func _build_world() -> void:
 	add_child(floor_mi)
 	for i in 2:
 		var root := Node3D.new()
-		var body := MeshInstance3D.new()
-		var cap := CapsuleMesh.new(); cap.radius = 0.25; cap.height = 1.7
-		body.mesh = cap; body.position.y = 0.85
-		var m := StandardMaterial3D.new(); m.albedo_color = COLORS[i]
-		body.material_override = m
-		root.add_child(body)
-		var nose := MeshInstance3D.new()   # shows which way the fighter faces (local +X)
-		var nm := BoxMesh.new(); nm.size = Vector3(0.3, 0.12, 0.12)
-		nose.mesh = nm; nose.position = Vector3(0.3, 1.45, 0)
-		root.add_child(nose)
+		var model: Node3D = load("res://models/mannequin.glb").instantiate()
+		model.rotation.y = PI / 2.0   # the glb faces +Z; the fight plane faces +X
+		root.add_child(model)
+		var tint := StandardMaterial3D.new(); tint.albedo_color = COLORS[i]
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = tint
+		var ap: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
+		for n in ["idle", "walk"]:
+			ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+		models.append(model); players.append(ap)
 		add_child(root); bodies.append(root)
 		var hb := MeshInstance3D.new()   # attack hitbox
 		var bm := BoxMesh.new(); bm.size = Vector3(1, 1, 0.3)
@@ -113,6 +116,10 @@ func _sync_view() -> void:
 		var p := _to_world(f)
 		bodies[i].position = p
 		bodies[i].rotation.y = 0.0 if f["facing"] == 1 else PI
+		var clip := _clip_for(f)
+		if clip != clip_of[i]:
+			clip_of[i] = clip
+			players[i].play(clip, 0.08)
 		var hb: Rect2i = f["hit_box"]
 		boxes[i].visible = f["attacking"] and hb.size.x > 0
 		if boxes[i].visible:
@@ -129,3 +136,19 @@ func _sync_view() -> void:
 	var s := sim.get_state()
 	var a := sim.get_fighter(1); var b := sim.get_fighter(2)
 	hud.text = "P1 %d   |   %d   |   P2 %d      round %d   tick %d" % [a["health"], s["timer"], b["health"], s["round"], s["tick"]]
+
+# Sim state -> clip (docs/spec/05-fight-engine.md). Attack states are not mapped
+# one by one yet: any attacking state plays punch or kick as a stand-in.
+func _clip_for(f: Dictionary) -> String:
+	match int(f["state"]):
+		1: return "idle"
+		2: return "walk"
+		7: return "crouch"
+		12: return "jump"
+		17, 18: return "hit"
+		19, 20: return "down"
+		21, 22: return "block"
+		23: return "taunt"
+	if f["attacking"]:
+		return "punch" if int(f["state"]) % 2 == 1 else "kick"
+	return "idle"

@@ -42,3 +42,16 @@ fight and runs 600 ticks. No rendering yet.
 `scenes/main.tscn` is a placeholder 3D view (capsules) driven by the sim. P1: arrows
 plus Z X C V. Screenshot under Xvfb:
 `xvfb-run -a godot --path remaster/godot --rendering-driver opengl3 -- --demo --shot=out.png`.
+
+## Mannequin rig (placeholder character)
+
+`art/tools/make_mannequin.py` builds a neutral humanoid with an armature and 10 clips
+(idle, walk, punch, kick, crouch, jump, block, hit, down, taunt) and exports
+`godot/models/mannequin.glb`:
+
+    python3 -m venv /tmp/bpyenv && /tmp/bpyenv/bin/pip install bpy
+    /tmp/bpyenv/bin/python -I remaster/art/tools/make_mannequin.py remaster/godot/models/mannequin.glb
+
+`main.gd` maps sim states to clips (`_clip_for`). Attack states are not mapped one by one
+yet (any attacking state plays punch or kick). A real character replaces the mannequin by
+swapping the model and keeping the same bone and clip names.
