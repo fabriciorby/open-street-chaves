@@ -36,5 +36,9 @@ The simulation compiles from `../src/fight` against the SDL *headers* only
 
 ## Status
 
-Verified (Godot 4.4.1 headless, Linux): the extension loads, `OscSim` starts a
+Verified (Godot 4.4.1, Linux): the extension loads, `OscSim` starts a
 fight and runs 600 ticks. No rendering yet.
+
+`scenes/main.tscn` is a placeholder 3D view (capsules) driven by the sim. P1: arrows
+plus Z X C V. Screenshot under Xvfb:
+`xvfb-run -a godot --path remaster/godot --rendering-driver opengl3 -- --demo --shot=out.png`.
