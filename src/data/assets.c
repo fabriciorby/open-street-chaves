@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "data/assets.h"
+#include "fight/fight.h"
 #include "data/exeimg.h"
 #include "data/exetext.h"
 #include "render/font.h"
@@ -60,10 +61,7 @@ bool osc_load_stage(osc_game *g, int stage)
     char rel[64];
     if (g->assets.stage) { SDL_DestroyTexture(g->assets.stage); g->assets.stage = NULL; }
     snprintf(rel, sizeof rel, "Cenarios/Cenario-%02d.bmp", stage);
-    g->fight.stage_id = stage;
-    /* carregarcenario: stage 2 has a breakable thing (Icone[6]) */
-    g->fight.crate.icon = 0;
-    if (stage == 2) { g->fight.crate.x = 395; g->fight.crate.y = 195; g->fight.crate.r0 = 25; g->fight.crate.b0 = 25; g->fight.crate.r1 = 110; g->fight.crate.b1 = 90; g->fight.crate.icon = 6; }
+    osc_stage_setup(g, stage);
     return load_image_tex(g, rel, false, &g->assets.stage, &g->assets.stage_w, &g->assets.stage_h);
 }
 

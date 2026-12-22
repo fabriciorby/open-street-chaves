@@ -20,6 +20,23 @@ int osc_random(osc_game *g, int n)
 
 static void play_snd(osc_game *g, int idx) { osc_host_play_sound(g, idx); }
 
+static const int k_round_time[5] = {0, 30, 60, 90, 99};
+
+int osc_round_time(const osc_game *g)
+{
+    int m = g->settings.cfg_time_mode;
+    if (m < 1 || m > 4) m = 3;
+    return k_round_time[m];
+}
+
+/* Stage state that does not depend on the art (carregarcenario): stage 2 has a breakable thing (Icone[6]). */
+void osc_stage_setup(osc_game *g, int stage)
+{
+    g->fight.stage_id = stage;
+    g->fight.crate.icon = 0;
+    if (stage == 2) { g->fight.crate.x = 395; g->fight.crate.y = 195; g->fight.crate.r0 = 25; g->fight.crate.b0 = 25; g->fight.crate.r1 = 110; g->fight.crate.b1 = 90; g->fight.crate.icon = 6; }
+}
+
 /* Round/fight init (state 6 -> 7). */
 bool osc_fight_start(osc_game *g, int char1, int char2, int stage)
 {

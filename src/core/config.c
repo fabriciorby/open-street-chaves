@@ -11,15 +11,6 @@
 #include "core/config.h"
 #include "game.h"
 
-static const int k_round_time[5] = {0, 30, 60, 90, 99};
-
-int osc_round_time(const osc_game *g)
-{
-    int m = g->settings.cfg_time_mode;
-    if (m < 1 || m > 4) m = 3;
-    return k_round_time[m];
-}
-
 /* ---- settings file --------------------------------------------------------- */
 static void config_path(char *out, size_t cap)
 {

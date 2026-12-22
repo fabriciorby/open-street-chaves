@@ -14,18 +14,27 @@ folder; it may move to its own repository later.
 - `art/`: source art (Blender, textures). Keep large binaries out of git
   (use Git LFS or an external store) and record every license in `CREDITS.md`.
 
+## Build and smoke test (Linux)
+
+    cmake -S remaster/extension -B /tmp/extbuild -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build /tmp/extbuild
+    cp /tmp/extbuild/libosc_sim.so remaster/godot/bin/libosc_sim.linux.x86_64.so
+    godot --headless --path remaster/godot --import
+    godot --headless --path remaster/godot -s scenes/smoke_test.gd
+
+The simulation compiles from `../src/fight` against the SDL *headers* only
+(no SDL linking); art, audio and logging go through `src/fight/host.h`, which
+`extension/src/host.cpp` stubs for Godot.
+
 ## Next steps
 
-1. Decouple the sim from SDL: `osc_game` mixes the fight with `SDL_Texture` and
-   `osc_wav`. Split a header-only-state `osc_sim` (fight, fighters, effects)
-   so the extension does not need SDL.
-2. Build the extension and expose: `start(char1, char2, stage)`, `tick(in1, in2)`,
-   and read-only fighter state (position, state, frame, hitboxes, health).
-3. Vertical slice: 2 fighters and 1 stage in 3D, driven by the sim, with
-   placeholder meshes first.
+1. Move the fight state out of `game.h` so the extension no longer needs SDL headers.
+2. Expose effects (projectiles), hit events and sound events to Godot.
+3. Vertical slice: 2 fighters and 1 stage in 3D, driven by the sim, with placeholder meshes first.
 4. Define the state to animation mapping (original states and frames to
    skeletal animation clips) so new animations keep the original timings.
 
 ## Status
 
-Scaffold only. Nothing here has been built yet.
+Verified (Godot 4.4.1 headless, Linux): the extension loads, `OscSim` starts a
+fight and runs 600 ticks. No rendering yet.
