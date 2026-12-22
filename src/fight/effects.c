@@ -5,6 +5,7 @@
 #include "render/canvas.h"
 #include "fight/effects.h"
 #include "fight/fight_internal.h"
+#include "fight/host.h"
 
 /* ---- effects (06) -------------------------------------------------------------- */
 static const osc_fx_type *fx_type(int t)
@@ -60,7 +61,7 @@ osc_effect *spawn_fx(osc_game *g, int type, int variant, int owner, double x, do
             e->speed = osc_random(g, 10);
             e->sprite = 53 + osc_random(g, 3);
         }
-        if (SDL_getenv("OSC_DEBUG")) SDL_Log("spawn fx type %d var %d owner %d at %.0f,%.0f speed %d dmg %d box %d,%d,%d,%d tick %u", type, variant, owner, x, y, e->speed, e->damage, e->hb_l, e->hb_t, e->hb_r, e->hb_b, g->fight.tick);
+        osc_host_log_spawn(g, e, type, variant, owner, x, y);
         return e;
     }
     return NULL;
@@ -159,7 +160,7 @@ static void fx_snapshot(osc_game *g, int i, const osc_effect *e)
         d->bw = e->hb_r - e->hb_l; d->bh = e->hb_b - e->hb_t;
     }
     if (e->done && (g->fight.ciclo & 1)) return;           /* blinking: drawn on even g_ciclo only */
-    if (e->type != 5 && e->sprite < g->assets.n_fx_tex) { d->kind = 1; d->sprite = e->sprite; d->dir = e->dir; d->bottom = e->bottom_anchor; }
+    if (e->type != 5 && e->sprite < osc_host_fx_sprite_count(g)) { d->kind = 1; d->sprite = e->sprite; d->dir = e->dir; d->bottom = e->bottom_anchor; }
     if (e->type == 5) d->kind = 2;                   /* the floating "VITALIDADE" text of a pickup */
 }
 

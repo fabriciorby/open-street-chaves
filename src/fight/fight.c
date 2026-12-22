@@ -5,10 +5,9 @@
 #include <string.h>
 
 #include "screens/arcade.h"
-#include "data/assets.h"
 #include "render/canvas.h"
 #include "core/config.h"
-#include "data/exetext.h"
+#include "fight/host.h"
 #include "fight/fight_internal.h"
 
 /* ---- Delphi System.Random -------------------------------------------------- */
@@ -19,29 +18,17 @@ int osc_random(osc_game *g, int n)
     return (int)(((uint64_t)(uint32_t)n * (uint64_t)g->fight.rng) >> 32);
 }
 
-static void play_snd(osc_game *g, int idx)
-{
-    if (idx >= 0 && idx < g->assets.n_sounds && g->assets.sounds[idx].buf) osc_audio_play(&g->assets.sounds[idx]);
-}
+static void play_snd(osc_game *g, int idx) { osc_host_play_sound(g, idx); }
 
 /* Round/fight init (state 6 -> 7). */
 bool osc_fight_start(osc_game *g, int char1, int char2, int stage)
 {
-    char rel[64];
-    osc_image img;
-    char path[1200];
-    for (int i = 0; i < 2; i++) osc_strip_free(&g->assets.strips[i]);
     memset(g->fight.fx, 0, sizeof g->fight.fx);
     memset(g->fight.fx_draw, 0, sizeof g->fight.fx_draw);
 
     int chars[2] = {char1, char2};
     for (int i = 0; i < 2; i++) {
-        snprintf(rel, sizeof rel, "Lutadores/C%02d.bmp", chars[i]);
-        load_path(path, sizeof path, g->data_dir, rel);
-        if (!osc_bmp_load(path, true, &img)) return false;
-        bool ok = osc_strip_build(g->ren, &img, &g->assets.strips[i]);
-        osc_image_free(&img);
-        if (!ok) return false;
+        if (!osc_host_load_fighter_art(g, i + 1, chars[i])) return false;
         bool human = g->fight.p[i + 1].human, had = g->fight.p[i + 1].char_id != 0;
         int wins = g->fight.p[i + 1].wins, score = g->fight.p[i + 1].score;
         init_fighter(&g->fight.p[i + 1], chars[i], i + 1, i + 1);
@@ -55,7 +42,7 @@ bool osc_fight_start(osc_game *g, int char1, int char2, int stage)
             if (g->settings.unlocks.sc) stage = g->settings.unlocks.sc;
         } else stage = osc_stage_for(g, char2);
     }
-    if (!osc_load_stage(g, stage)) return false;
+    if (!osc_host_load_stage(g, stage)) return false;
 
     /* music: Chaves 4, Quico 2, Madruga 3 (CPU side), stage 12 -> 6, else Round(Random(60)/10)+1 */
     int music = 0;
@@ -69,7 +56,7 @@ bool osc_fight_start(osc_game *g, int char1, int char2, int stage)
     if (!music) music = iround(osc_random(g, 6 * 10) / 10.0) + 1;   /* 6 = Musicas loaded */
     if (music > 6) music = 6;
     if (music == 6 && stage != 12) music = 1;
-    if (g->flow.demo == 0) osc_play_music(g, music);   /* the attract demo starts no music (0x49fdb1) */
+    if (g->flow.demo == 0) osc_host_play_music(g, music);   /* the attract demo starts no music (0x49fdb1) */
 
     g->fight.cam_x = 100; g->fight.cam_y = 20;
     g->fight.timer_sec = osc_round_time(g); g->fight.timer_sub = 25;
@@ -85,8 +72,7 @@ bool osc_fight_start(osc_game *g, int char1, int char2, int stage)
     g->fight.p[1].ai_pref = g->fight.p[2].ai_pref = 200;
     g->flow.screen = OSC_SCREEN_FIGHT;
     g->flow.screen_tick = 0;
-    SDL_Log("fight %d: %s vs %s at %s", g->fight.fight_no, osc_text(OSC_MEMO_NOMES, char1, g->settings.lang),
-            osc_text(OSC_MEMO_NOMES, char2, g->settings.lang), osc_text(OSC_MEMO_CENARIOS, stage - 1, g->settings.lang));
+    osc_host_log_fight(g, char1, char2, stage);
     return true;
 }
 
@@ -277,8 +263,7 @@ void osc_fight_tick(osc_game *g, uint8_t in1, uint8_t in2)
             if ((f->in & OSC_IN_B1) && (g->fight.round_end < 90 || g->fight.round_end > 100)) g->fight.round_end += 2;
             if (g->fight.round_end == 95 && !g->fight.hit_stop && !g->fight.super_pause && f->char_id >= 1 && f->char_id <= 15) {
                 /* the victory line, a or b: Round(Random(200) / 200) with banker's rounding */
-                const osc_wav *v = &g->assets.voices[f->char_id][osc_random(g, 200) > 100];
-                if (v->buf) osc_audio_play(v);
+                osc_host_play_voice(g, f->char_id, osc_random(g, 200) > 100);
             }
         }
         bool decided = g->fight.p[1].wins >= g->settings.rounds_to_win || g->fight.p[2].wins >= g->settings.rounds_to_win;
@@ -323,7 +308,7 @@ void osc_fight_tick(osc_game *g, uint8_t in1, uint8_t in2)
     /* red flash on strong hits (0x4aa29a), shown on even ticks */
     g->fight.flash_on = false;
     if (g->fight.flash > 0) { g->fight.flash_on = (g->fight.ciclo % 2) == 0; g->fight.flash--; }
-    osc_audio_update();
+    osc_host_tick_audio();
 }
 
 void osc_play_snd(osc_game *g, int idx) { play_snd(g, idx); }

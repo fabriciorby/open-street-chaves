@@ -30,6 +30,7 @@ add_executable(open-street-chaves
   src/data/wav.c
   src/game.c
   src/data/assets.c
+  src/data/sim_host.c
   src/fight/effects.c
   src/fight/fight.c
   src/render/fight_draw.c
