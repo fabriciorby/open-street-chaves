@@ -55,3 +55,18 @@ plus Z X C V. Screenshot under Xvfb:
 `main.gd` maps sim states to clips (`_clip_for`). Attack states are not mapped one by one
 yet (any attacking state plays punch or kick). A real character replaces the mannequin by
 swapping the model and keeping the same bone and clip names.
+
+## How to play (macOS or Linux)
+
+1. Install Godot 4.4 and CMake (+ Ninja and a C/C++ compiler; on a Mac: `brew install godot cmake ninja`, Xcode command line tools).
+2. Build the extension and copy it into the project:
+
+       cmake -S remaster/extension -B build-ext -G Ninja -DCMAKE_BUILD_TYPE=Release
+       cmake --build build-ext
+       # Linux:  cp build-ext/libosc_sim.so    remaster/godot/bin/libosc_sim.linux.x86_64.so
+       # macOS:  cp build-ext/libosc_sim.dylib remaster/godot/bin/libosc_sim.macos.dylib
+
+3. Open `remaster/godot` in Godot and press F5 (or `godot --path remaster/godot`).
+4. P1: arrows to move, Z X C V for the four buttons. P2 is the CPU.
+
+The macOS path is not tested yet (only Linux was).

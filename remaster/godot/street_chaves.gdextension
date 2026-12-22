@@ -4,5 +4,5 @@ compatibility_minimum = "4.4"
 
 [libraries]
 linux.x86_64 = "res://bin/libosc_sim.linux.x86_64.so"
-macos = "res://bin/libosc_sim.macos.framework"
+macos = "res://bin/libosc_sim.macos.dylib"
 windows.x86_64 = "res://bin/osc_sim.windows.x86_64.dll"
