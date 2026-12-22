@@ -1,0 +1,4 @@
+*.blend1
+*.tmp
+godot/.godot/
+godot/bin/
