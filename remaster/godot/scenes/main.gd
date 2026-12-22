@@ -133,22 +133,48 @@ func _sync_view() -> void:
 	var dist: float = max(6.5, spread * 1.3 + 4.5)
 	cam.position = Vector3(mid, 1.3, dist)
 	cam.look_at(Vector3(mid, 1.0, 0))
+	_sync_effects()
 	var s := sim.get_state()
 	var a := sim.get_fighter(1); var b := sim.get_fighter(2)
 	hud.text = "P1 %d   |   %d   |   P2 %d      round %d   tick %d" % [a["health"], s["timer"], b["health"], s["round"], s["tick"]]
 
-# Sim state -> clip (docs/spec/05-fight-engine.md). Attack states are not mapped
-# one by one yet: any attacking state plays punch or kick as a stand-in.
+# Sim state -> clip (docs/spec/05-fight-engine.md, state table).
 func _clip_for(f: Dictionary) -> String:
-	match int(f["state"]):
+	var st := int(f["state"])
+	match st:
 		1: return "idle"
 		2: return "walk"
+		3, 5: return "punch"          # stand LP / HP
+		4, 6: return "kick"           # stand LK / HK
 		7: return "crouch"
+		8, 10: return "crouch_punch"
+		9, 11: return "crouch_kick"
 		12: return "jump"
+		13, 15: return "jump_punch"
+		14, 16: return "jump_kick"
 		17, 18: return "hit"
 		19, 20: return "down"
 		21, 22: return "block"
 		23: return "taunt"
-	if f["attacking"]:
-		return "punch" if int(f["state"]) % 2 == 1 else "kick"
+		24: return "punch"            # throw (placeholder)
+	if st >= 25:
+		return "special"             # per-character specials and supers share one clip for now
 	return "idle"
+
+# Effect slots (projectiles, sparks, debris) drawn as small glowing spheres.
+var fx_nodes: Array[MeshInstance3D] = []
+func _sync_effects() -> void:
+	var fx: Array = sim.get_effects()
+	while fx_nodes.size() < fx.size():
+		var m := MeshInstance3D.new()
+		var sph := SphereMesh.new(); sph.radius = 0.12; sph.height = 0.24
+		m.mesh = sph
+		var mat := StandardMaterial3D.new(); mat.emission_enabled = true
+		mat.emission = Color(1, 0.8, 0.3); mat.albedo_color = Color(1, 0.8, 0.3)
+		m.material_override = mat
+		add_child(m); fx_nodes.append(m)
+	for i in fx_nodes.size():
+		fx_nodes[i].visible = i < fx.size()
+		if i < fx.size():
+			var e: Dictionary = fx[i]
+			fx_nodes[i].position = Vector3(e["x"] * PX, (300.0 - e["y"]) * PX + 0.6, 0.0)

@@ -47,9 +47,24 @@ Dictionary OscSim::get_state() const {
     return d;
 }
 
+TypedArray<Dictionary> OscSim::get_effects() const {
+    TypedArray<Dictionary> out;
+    for (int i = 0; i < OSC_MAX_FX; i++) {
+        const osc_effect &e = g_->fight.fx[i];
+        if (e.type == 0) continue;
+        Dictionary d;
+        d["type"] = e.type; d["x"] = e.x; d["y"] = e.y; d["dir"] = e.dir;
+        d["owner"] = e.owner; d["sprite"] = e.sprite; d["armed"] = e.has_hitbox;
+        d["box"] = Rect2i(e.hb_l, e.hb_t, e.hb_r - e.hb_l, e.hb_b - e.hb_t);
+        out.push_back(d);
+    }
+    return out;
+}
+
 void OscSim::_bind_methods() {
     ClassDB::bind_method(D_METHOD("start", "char1", "char2", "stage", "p2_is_cpu", "seed"), &OscSim::start);
     ClassDB::bind_method(D_METHOD("tick", "in1", "in2"), &OscSim::tick);
     ClassDB::bind_method(D_METHOD("get_fighter", "player"), &OscSim::get_fighter);
     ClassDB::bind_method(D_METHOD("get_state"), &OscSim::get_state);
+    ClassDB::bind_method(D_METHOD("get_effects"), &OscSim::get_effects);
 }

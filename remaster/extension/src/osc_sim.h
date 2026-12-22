@@ -1,6 +1,7 @@
 #pragma once
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 #include <memory>
 
 extern "C" {
@@ -22,5 +23,6 @@ public:
     void tick(int in1, int in2);
     Dictionary get_fighter(int player) const;   // player 1 or 2
     Dictionary get_state() const;
+    TypedArray<Dictionary> get_effects() const;   // live effect slots (projectiles, sparks, debris)
 };
 }

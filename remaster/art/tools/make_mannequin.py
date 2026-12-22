@@ -143,6 +143,8 @@ G = {"upper_arm.L": (50, 0), "forearm.L": (80, 0), "upper_arm.R": (50, 0), "fore
      "upper_leg.L": (15, 0), "upper_leg.R": (-15, 0), "lower_leg.L": (-15, 0), "lower_leg.R": (-10, 0), "_drop": .03}
 def G2(**kw): d = dict(G); d.update(kw); return d
 
+CR = {"upper_leg.L": (85, 0), "upper_leg.R": (85, 0), "lower_leg.L": (-95, 0), "lower_leg.R": (-95, 0), "_drop": .45}
+JP = {"upper_leg.L": (60, 0), "upper_leg.R": (30, 0), "lower_leg.L": (-70, 0), "lower_leg.R": (-60, 0)}
 clip("idle", 48, [(0, G2()), (24, G2(**{"_drop": .06, "spine": (4, 0)})), (48, G2())])
 clip("walk", 32, [(0, G2(**{"upper_leg.L": (35, 0), "upper_leg.R": (-30, 0), "lower_leg.R": (-45, 0)})),
                   (16, G2(**{"upper_leg.L": (-30, 0), "upper_leg.R": (35, 0), "lower_leg.L": (-45, 0)})),
@@ -155,6 +157,12 @@ clip("block", 6, [(0, G2()), (6, G2(**{"upper_arm.L": (80, 0), "upper_arm.R": (8
 clip("hit", 14, [(0, G2()), (4, G2(**{"spine": (-25, 0), "head": (-20, 0), "upper_arm.L": (-30, 0), "upper_arm.R": (-30, 0)})), (14, G2())])
 clip("down", 20, [(0, G2()), (20, G2(**{"hips": (-85, 0), "_drop": .90, "upper_leg.L": (10, 0), "upper_leg.R": (10, 0), "upper_arm.L": (-10, 0), "upper_arm.R": (-10, 0)}))])
 clip("taunt", 40, [(0, G2()), (20, G2(**{"upper_arm.L": (160, 0), "upper_arm.R": (160, 0), "forearm.L": (10, 0), "forearm.R": (10, 0)})), (40, G2())])
+
+clip("crouch_punch", 18, [(0, G2(**CR)), (5, G2(**dict(CR, **{"upper_arm.L": (95, 0), "forearm.L": (5, 0)}))), (18, G2(**CR))])
+clip("crouch_kick", 24, [(0, G2(**CR)), (8, G2(**dict(CR, **{"upper_leg.L": (100, 0), "lower_leg.L": (0, 0)}))), (24, G2(**CR))])
+clip("jump_punch", 15, [(0, G2(**JP)), (4, G2(**dict(JP, **{"upper_arm.L": (95, 0), "forearm.L": (5, 0)}))), (15, G2(**JP))])
+clip("jump_kick", 15, [(0, G2(**JP)), (4, G2(**dict(JP, **{"upper_leg.L": (95, 0), "lower_leg.L": (0, 0), "spine": (-15, 0)}))), (15, G2(**JP))])
+clip("special", 30, [(0, G2()), (10, G2(**{"upper_arm.L": (100, 0), "upper_arm.R": (100, 0), "forearm.L": (0, 0), "forearm.R": (0, 0), "spine": (-12, 0)})), (30, G2())])
 
 bpy.ops.object.mode_set(mode='OBJECT')
 arm.animation_data.action = clips["idle"]
